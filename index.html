@@ -386,7 +386,6 @@ function stopSpeak(){
 }
 function speak(...lines){
   if(!speakOn) return;
-  if(tapped){ if(lines[0] !== tapped) lines = [tapped, ...lines]; tapped = ""; }
   const id = lines.join("|");
   if(id === speaking) return;  // 手機點一下會同時觸發兩個事件，不要重唸
   stopSpeak();
@@ -406,13 +405,6 @@ function speak(...lines){
   next(0);
 }
 const tell = (...l) => { const on = speakOn; speakOn = true; speaking = ""; speak(...l); speakOn = on; };  // 按喇叭鈕一定會唸
-// 點選項一定會唸出來，不用先開朗讀；接著還有話要說（例如「答對了」）就一起唸
-let tapped = "";
-document.addEventListener("click", e => {
-  const b = e.target.closest(".card,.task,.mind .say");
-  tapped = !b || b.disabled ? "" : b.dataset.n || b.dataset.t || (page === "quiz" ? ROUNDS[round].items[b.dataset.k][1] : b.closest(".mind") ? b.textContent : b.dataset.k) || "";
-}, true);
-document.addEventListener("click", () => { const t = tapped; tapped = ""; if(t && t !== speaking) tell(t); });
 function deviceSpeak(t, done){
   if(!("speechSynthesis" in window)) return done();
   const u = new SpeechSynthesisUtterance(t); u.lang = "zh-TW"; u.rate = 0.85;
@@ -500,7 +492,7 @@ function guess(id, items, next){
       b.onmouseenter = b.onfocus = () => speak(b.dataset.n);
       b.onclick = () => {
         const ok = b.dataset.n === ans;
-        $("gMsg").textContent = ok ? "😀 答對了！" + (more || "") : "🤔 再想一想。"; tell(...(ok ? [SAY.ok, moreSay].filter(Boolean) : [SAY.no]));
+        $("gMsg").textContent = ok ? "😀 答對了！" + (more || "") : "🤔 再想一想。"; speak(...(ok ? [SAY.ok, moreSay].filter(Boolean) : [SAY.no]));
         if(!ok){ b.disabled = true; return; }
         $("gCards").querySelectorAll(".card").forEach(x => x.disabled = x !== b); b.setAttribute("aria-pressed", true);
         $("gNext").disabled = false;
