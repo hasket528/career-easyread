@@ -207,7 +207,7 @@
     <textarea id="adText" aria-label="貼上工作內容" placeholder="貼在這裡"></textarea>
     <div class="bar"><button class="btn ghost" id="adDemo">放一個例子</button>
       <button class="btn ghost" id="adRead">😀 看得懂 ▶</button>
-      <button class="btn" id="adGo">🤔 看不懂，變簡單 ▶</button></div>
+      <button class="btn" id="adGo">🤔 把工作內容變簡單 ▶</button></div>
     <p id="adMsg0" class="center" aria-live="polite"></p>
   </section>
   <section id="pick" class="hide">
@@ -436,7 +436,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(all)); } cat
 const FIRST = {1:"guess1", 2:"dirs", 3:"guess3"}, TITLE = {1:"我的密碼", 2:"看工作影片", 3:"看懂工作內容"};
 const STEPS = {  // 名稱、包含的頁面（第一個是點了要去的）、可以點的條件
   1:[["認識能力",["guess1"], () => true], ["做測驗",["start","enter","quiz"], () => true], ["總結",["sheet1"], () => me.code]],
-  2:[["選工作",["dirs","find"], () => true], ["看影片",["video"], () => me.job], ["猜猜看",["guess2"], () => me.job], ["要注意",["care"], () => me.job], ["總結",["sheet2"], () => me.care.length]],
+  2:[["選工作",["dirs","find"], () => true], ["看工作影片",["video"], () => me.job], ["猜猜看",["guess2"], () => me.job], ["要注意",["care"], () => me.job], ["總結",["sheet2"], () => me.care.length]],
   3:[["猜詞語",["guess3"], () => true], ["找工作",["search","easy"], () => true], ["要負責",["pick"], () => me.text], ["要注意",["mind"], () => me.duty.length], ["總結",["sheet3"], () => me.duty.length]]
 };
 function show(id, el = id){
