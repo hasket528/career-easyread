@@ -455,8 +455,8 @@ function show(id, el = id){
   if(me && !home){ me.at[lesson] = id === "quiz" || id === "enter" ? "start" : id; save(); }
   document.querySelectorAll("main > section").forEach(x => x.classList.toggle("hide", x.id !== el));
   document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-current", !home && +b.dataset.l === lesson));
-  $("steps").innerHTML = !me || home ? "" : STEPS[lesson].map(([t, ids, ok]) => `<li><button${ids.includes(id) ? ' aria-current="step"' : ""}${ok() ? "" : " disabled"}>${t}</button></li>`).join("");
-  $("steps").querySelectorAll("button").forEach((b,i) => b.onclick = () => { stopSpeak(); go(STEPS[lesson][i][1][0]); });
+  $("steps").innerHTML = home ? "" : STEPS[lesson].map(([t, ids, ok], i) => `<li><button${(me ? ids.includes(id) : want && want[0] === lesson && want[1] === i) ? ' aria-current="step"' : ""}${!me || ok() ? "" : " disabled"}>${t}</button></li>`).join("");
+  $("steps").querySelectorAll("button").forEach((b,i) => b.onclick = () => { stopSpeak(); if(!me){ want = [lesson, i]; return gate(); } go(STEPS[lesson][i][1][0]); });
   $("meBtn").classList.toggle("hide", !me); $("meBtn").innerHTML = me ? `👤 現在是 <b>${esc(me.name)}</b><span>換人</span>` : "";
   document.querySelector(".teacher").classList.toggle("hide", !!me);
   window.scrollTo(0,0);
@@ -466,7 +466,7 @@ const go = id => PAGE[id] ? PAGE[id]() : (show(id), SAY[id] && speak(SAY[id]));
 function gate(){
   stopSpeak(); me = null; show("who");
   document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-current", +b.dataset.l === lesson));
-  $("whoTitle").textContent = `第 ${lesson} 節　${TITLE[lesson]}`;
+  $("whoTitle").textContent = `第 ${lesson} 節　${TITLE[lesson]}` + (want && want[0] === lesson ? `：${STEPS[lesson][want[1]][0]}` : "");
   $("stu").innerHTML = `<option value="">選學生</option>` + all.map((x,i) => `<option value="${i}">${esc(x.name)}</option>`).join("");
   $("whoPick").classList.toggle("hide", !all.length);
   $("add").textContent = all.length ? "＋ 新增學生" : "＋ 請新增學生"; $("add").classList.toggle("ghost", !!all.length);
@@ -509,7 +509,7 @@ $("wipe").onclick = () => {  // 4 秒內按兩次才會清除
 $("meBtn").onclick = gate;
 document.querySelectorAll(".swap").forEach(b => b.onclick = gate);
 document.querySelectorAll(".aloud").forEach(b => b.onclick = () => tell(...lines));
-document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { stopSpeak(); lesson = +b.dataset.l; me ? go(me.at[lesson]) : gate(); });
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { stopSpeak(); lesson = +b.dataset.l; want = null; me ? go(me.at[lesson]) : gate(); });
 function resetQuiz(){ round=0; score=zero(); first=zero(); last=zero(); }
 
 // 猜猜看：items＝[圖, 題目, 答案, 其他選項]；猜錯可以再猜
