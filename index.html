@@ -91,6 +91,10 @@
   header{display:grid;grid-template-columns:1fr auto 1fr}.hl{display:flex;align-items:center;gap:14px;grid-column:1}.hr{display:flex;gap:10px;justify-content:flex-end;grid-column:3;grid-row:1}header .speak{white-space:nowrap}#meBtn{grid-column:2;grid-row:1}
   @media (max-width:1250px){header small{display:none}} @media (max-width:1050px){header .speak{font-size:17px;padding:8px 10px}}
   @media (max-width:860px){header{grid-template-columns:1fr auto}.hr{grid-column:2}#meBtn{grid-column:1/-1;grid-row:2;justify-self:center}}
+  #homeBtn{cursor:pointer}#homeBtn:hover{text-decoration:underline}
+  .homes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:12px}@media (max-width:700px){.homes{grid-template-columns:1fr}}
+  .homes>div{background:#fff;border:4px solid var(--c);border-radius:20px;overflow:hidden}.homes h2{margin:0;background:var(--c);color:#fff;font-size:24px;padding:12px 16px}.homes h2 small{display:block;font-size:17px;font-weight:700;opacity:.9}
+  .homes ol{list-style:none;margin:0;padding:12px}.homes li+li{margin-top:10px}.homes button{width:100%;font:inherit;font-size:22px;font-weight:700;text-align:left;min-height:56px;padding:8px 14px;background:#fff;color:var(--ink);border:3px solid var(--line);border-radius:14px}.homes button b{color:var(--c);margin-right:8px}.homes button:disabled{opacity:.45;cursor:default}
   #who .hero{margin-bottom:16px} .teacher summary{cursor:pointer;font-weight:700}
   @media (max-width:600px){#gCards{grid-template-columns:1fr}#gCards .card{min-height:64px} header{gap:8px} header .speak{font-size:16px;padding:8px 10px}}
   .inp{font:inherit;font-size:22px;padding:10px 14px;border:3px solid var(--line);border-radius:14px;width:min(340px,90%)}
@@ -105,7 +109,7 @@
 <body>
 <header>
   <div class="hl"><div class="dots" aria-hidden="true"><span style="background:var(--R)"></span><span style="background:var(--I)"></span><span style="background:var(--A)"></span><span style="background:var(--S)"></span><span style="background:var(--E)"></span><span style="background:var(--C)"></span></div>
-  <h1>我的就業密碼 <small style="font-size:16px;font-weight:400;opacity:.85">生涯興趣測驗 易讀版</small></h1></div>
+  <h1 id="homeBtn" role="button" tabindex="0" title="回到首頁">我的就業密碼 <small style="font-size:16px;font-weight:400;opacity:.85">生涯興趣測驗 易讀版</small></h1></div>
   <button id="meBtn" class="hide"></button>
   <div class="hr">
   <button id="speakToggle" class="speak" aria-pressed="false">🔊 朗讀：關</button>
@@ -115,6 +119,11 @@
 <main>
   <ol id="steps" class="steps noprint"></ol>
   <!-- 每一節開始前：新增或選學生 -->
+  <!-- 首頁：三節課的活動都列出來，直接點 -->
+  <section id="home" class="hide">
+    <p class="big center">選一個活動</p>
+    <div class="homes" id="homeCards"></div>
+  </section>
   <section id="who" class="center">
     <p class="big" id="whoTitle"></p>
     <div class="hero" data-pic="首頁"></div>
@@ -440,10 +449,11 @@ const STEPS = {  // 名稱、包含的頁面（第一個是點了要去的）、
 };
 function show(id, el = id){
   page = id;
-  if(me){ me.at[lesson] = id === "quiz" || id === "enter" ? "start" : id; save(); }
+  const home = id === "home";
+  if(me && !home){ me.at[lesson] = id === "quiz" || id === "enter" ? "start" : id; save(); }
   document.querySelectorAll("main > section").forEach(x => x.classList.toggle("hide", x.id !== el));
-  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-current", +b.dataset.l === lesson));
-  $("steps").innerHTML = !me ? "" : STEPS[lesson].map(([t, ids, ok]) => `<li><button${ids.includes(id) ? ' aria-current="step"' : ""}${ok() ? "" : " disabled"}>${t}</button></li>`).join("");
+  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-current", !home && +b.dataset.l === lesson));
+  $("steps").innerHTML = !me || home ? "" : STEPS[lesson].map(([t, ids, ok]) => `<li><button${ids.includes(id) ? ' aria-current="step"' : ""}${ok() ? "" : " disabled"}>${t}</button></li>`).join("");
   $("steps").querySelectorAll("button").forEach((b,i) => b.onclick = () => { stopSpeak(); go(STEPS[lesson][i][1][0]); });
   $("meBtn").classList.toggle("hide", !me); $("meBtn").innerHTML = me ? `👤 現在是 <b>${esc(me.name)}</b><span>換人</span>` : "";
   document.querySelector(".teacher").classList.toggle("hide", !!me);
@@ -453,13 +463,31 @@ const go = id => PAGE[id] ? PAGE[id]() : (show(id), SAY[id] && speak(SAY[id]));
 // 每一節開始前：新增學生，或從下拉選單選學生
 function gate(){
   stopSpeak(); me = null; show("who");
+  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-current", +b.dataset.l === lesson));
   $("whoTitle").textContent = `第 ${lesson} 節　${TITLE[lesson]}`;
   $("stu").innerHTML = `<option value="">選學生</option>` + all.map((x,i) => `<option value="${i}">${esc(x.name)}</option>`).join("");
   $("whoPick").classList.toggle("hide", !all.length);
   $("add").textContent = all.length ? "＋ 新增學生" : "＋ 請新增學生"; $("add").classList.toggle("ghost", !!all.length);
   $("add").classList.remove("hide"); $("addBox").classList.add("hide"); $("name").value = ""; document.querySelector("#who .hero").classList.remove("hide");
 }
-function enter(x){ me = x; me.info = me.info || {}; resetQuiz(); go(me.at[lesson]); }
+function enter(x){
+  me = x; me.info = me.info || {}; resetQuiz();
+  const t = want; want = null;  // 從首頁點的活動：選好學生就直接去
+  go(t && t[0] === lesson && STEPS[lesson][t[1]][2]() ? STEPS[lesson][t[1]][1][0] : me.at[lesson]);
+}
+// 首頁：三節課的活動；還沒選學生就先選，選好再去
+let want = null;
+function showHome(){
+  stopSpeak(); show("home");
+  $("homeCards").innerHTML = [1,2,3].map(l => `<div style="--c:${["var(--R)","var(--I)","#2E8B57"][l-1]}"><h2><small>第 ${l} 節</small>${TITLE[l]}</h2><ol>${STEPS[l].map(([t,,ok], i) => `<li><button data-l="${l}" data-i="${i}"${me && !ok() ? " disabled" : ""}><b>${i+1}</b>${t}</button></li>`).join("")}</ol></div>`).join("");
+  $("homeCards").querySelectorAll("button").forEach(b => b.onclick = () => {
+    lesson = +b.dataset.l; const i = +b.dataset.i;
+    if(!me){ want = [lesson, i]; return gate(); }
+    go(STEPS[lesson][i][1][0]);
+  });
+}
+$("homeBtn").onclick = showHome;
+$("homeBtn").onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); showHome(); } };
 $("stu").onchange = () => { if($("stu").value !== "") enter(all[$("stu").value]); };
 $("add").onclick = () => { $("add").classList.add("hide"); $("addBox").classList.remove("hide"); document.querySelector("#who .hero").classList.add("hide"); };  // 不自動對焦：手機和平板會因此跳不出鍵盤
 function join(n){
