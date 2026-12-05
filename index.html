@@ -407,6 +407,22 @@ const voiceTexts = () => [...new Set([...Object.values(SAY), ...ROUNDS.map((_,i)
   ...Object.keys(DIRS), ...Object.keys(JOB), ...CARE.map(x => x[1]), ...FAR.map(x => x[0]), ...Object.keys(TYPES).map(k => TYPES[k].name), ...Object.values(ABILITY).flatMap(a => [a.need, `${a.do}，需要什麼能力？`]), ...Object.values(JOB).flatMap(j => j.tasks.map(t => t[1])), ...WORDS.map(w => w[2]), ...MIND.flatMap(m => m[3])])];
 const player = new Audio();
 let speakJob = 0, speaking = "";
+// 答對、答錯的音效：瀏覽器即時合成，不佔檔案；跟朗讀分開，不會互相打斷，朗讀關著也會響
+let actx;
+function sfx(ok){
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if(actx.state === "suspended") actx.resume();
+    const t0 = actx.currentTime;
+    // 答對：往上的兩個音（叮咚）；答錯：往下的兩個低音（輕輕的「嗯嗯」），不刺耳
+    (ok ? [[784,0],[1047,.12]] : [[330,0],[262,.16]]).forEach(([f, d]) => {
+      const o = actx.createOscillator(), g = actx.createGain(), t = t0 + d, len = ok ? .35 : .28;
+      o.type = ok ? "sine" : "triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(ok ? .25 : .18, t + .015); g.gain.exponentialRampToValueAtTime(.001, t + len);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + len + .02);
+    });
+  }catch(e){}
+}
 function stopSpeak(){
   speakJob++; speaking = "";
   player.pause();
@@ -538,7 +554,7 @@ function guess(id, items, next){
       b.onmouseenter = b.onfocus = () => speak(b.dataset.n);
       b.onclick = () => {
         const ok = b.dataset.n === ans;
-        $("gMsg").textContent = ok ? "😀 答對了！" + (more || "") : "🤔 再想一想。"; speak(...(ok ? [SAY.ok, moreSay].filter(Boolean) : [SAY.no]));
+        sfx(ok); $("gMsg").textContent = ok ? "😀 答對了！" + (more || "") : "🤔 再想一想。"; speak(...(ok ? [SAY.ok, moreSay].filter(Boolean) : [SAY.no]));
         if(!ok){ b.disabled = true; return; }
         $("gCards").querySelectorAll(".card").forEach(x => x.disabled = x !== b); b.setAttribute("aria-pressed", true);
         $("gNext").disabled = false;
@@ -650,9 +666,9 @@ $("myGo").onclick = () => {
   stopSpeak(); const c = myKeys.join("");
   if(!me.code){ me.code = c; save(); return afterCode(); }  // 第 1 節沒做：這次輸入的就是他的密碼
   if([...c].sort().join("") === [...me.code].sort().join("")){
-    $("myMsg").textContent = "😀 答對了！"; $("myGo").disabled = true; speak(SAY.ok); return setTimeout(afterCode, 1200);
+    sfx(true); $("myMsg").textContent = "😀 答對了！"; $("myGo").disabled = true; speak(SAY.ok); return setTimeout(afterCode, 1200);
   }
-  myTry++; speak(SAY.no); myKeys = []; myMark();  // 點錯：自動清掉，直接點新的
+  myTry++; sfx(false); speak(SAY.no); myKeys = []; myMark();  // 點錯：自動清掉，直接點新的
   $("myMsg").textContent = myTry < 2 ? "🤔 再想一想。" : `🤔 你的密碼是 ${me.code}，點這兩個，再按下一步。`;
   if(myTry >= 2) $("myCards").querySelectorAll(".card").forEach(x => x.classList.toggle("hint", me.code.includes(x.dataset.k)));
 };
