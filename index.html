@@ -483,7 +483,7 @@ function enter(x){
 // 首頁：一張「看見我能」的圖；點上面的第幾節開始
 let want = null;
 const COLOR = {1:"var(--R)", 2:"var(--I)", 3:"#2E8B57"};
-const LESSON = {1:["首頁","🔑","找到我的工作密碼"], 2:["第2節","🎬","聽職人分享工作心得"], 3:["第3節","📄","認識工作內容"]};  // [圖, 沒有圖時的符號, 這一節的重點]
+const LESSON = {1:["首頁","🔑","找到我的工作密碼"], 2:["第2節","🎬","職人工作心得分享"], 3:["第3節","📄","認識工作要做什麼"]};  // [圖, 沒有圖時的符號, 這一節的重點]
 function showHome(){
   stopSpeak(); want = null; show("home");
   $("homePic").innerHTML = PICS["看見我能"] ? pic("看見我能") : `<div class="six">${[..."RIASEC"].map(k => `<img src="data:image/webp;base64,${PICS["t"+k]}" alt="" style="--c:var(--${k})">`).join("")}</div>`;
