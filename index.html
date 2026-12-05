@@ -205,8 +205,7 @@
   <section id="easy" class="hide">
     <p class="q">貼上工作內容</p>
     <textarea id="adText" aria-label="貼上工作內容" placeholder="貼在這裡"></textarea>
-    <div class="bar"><button class="btn ghost" id="adDemo">放一個例子</button>
-      <button class="btn ghost" id="adRead">😀 我看得懂工作內容 ▶</button>
+    <div class="bar"><button class="btn ghost" id="adRead">😀 我看得懂工作內容 ▶</button>
       <button class="btn" id="adGo">🤔 幫我把工作內容變簡單 ▶</button></div>
     <p id="adMsg0" class="center" aria-live="polite"></p>
   </section>
@@ -644,7 +643,7 @@ function showSheet2(){
   show("sheet2");
   $("out2").innerHTML = `<h2><b>1</b>我選的工作</h2><p class="ans"><u>${me.job}</u><span class="muted">大方向：${me.dir}</span></p>
     <h2><b>2</b>他要做的事</h2><p class="muted">選 1 件，寫下來。</p>${JOB[me.job].tasks.map(t => `<p class="ans">${t[0]} <u>${t[1]}</u></p>`).join("")}
-    <h2><b>3</b>看完影片，選擇我覺得要注意的事</h2>` + me.care.map(t => `<p class="ans">${CARE.find(x => x[1] === t)[0]} <u>${t}</u></p>`).join("");
+    <h2><b>3</b>看完影片，我覺得要注意的事</h2>` + me.care.map(t => `<p class="ans">${CARE.find(x => x[1] === t)[0]} <u>${t}</u></p>`).join("");
   lines = [me.job, ...JOB[me.job].tasks.map(t => t[1]), ...me.care]; speak(SAY.write, ...lines);
 }
 $("careGo").onclick = showSheet2;
@@ -660,7 +659,8 @@ function showSearch(){ show("search"); $("want").value = me.want; $("want").onin
 // ---------- 貼上工作內容 → 變簡單（只用下面的詞庫，內容不會傳出去） ----------
 $("toEasy").onclick = () => go("easy");
 $("adText").oninput = () => $("adMsg0").textContent = "";
-$("adDemo").onclick = () => { $("adMsg0").textContent = ""; $("adText").value = `超市理貨人員（教學示意，非真實職缺）
+// 測試和截圖用的例子（畫面上沒有按鈕）
+const DEMO = `超市理貨人員（教學示意，非真實職缺）
 1. 負責商品點收、補貨上架及效期檢查。
 2. 協助收銀結帳，提供顧客服務。
 3. 維護賣場環境清潔。
@@ -668,7 +668,7 @@ $("adDemo").onclick = () => { $("adMsg0").textContent = ""; $("adText").value = 
 上班時間：09:00~15:00
 上班地點：台中市西區○○路
 時薪 200 元
-經歷不拘，週休二日`; };
+經歷不拘，週休二日`;
 const hour = t => { const [h,m] = t.split(/[:：]/).map(Number), x = h % 24; return (x<5?"半夜":x<12?"早上":x===12?"中午":x<18?"下午":"晚上") + " " + (x===0?12:x>12?x-12:x) + " 點" + (m ? " " + m + " 分" : ""); };
 const esc = t => t.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 // 福利、面試、公司介紹：不是要做的事，只找條件，不改寫
