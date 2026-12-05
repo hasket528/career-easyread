@@ -96,7 +96,7 @@
   .homes>div{background:#fff;border:4px solid var(--c);border-radius:20px;overflow:hidden}.homes h2{margin:0;background:var(--c);color:#fff;font-size:24px;padding:12px 16px}.homes h2 small{display:block;font-size:17px;font-weight:700;opacity:.9}
   .homes ol{list-style:none;margin:0;padding:12px}.homes li+li{margin-top:10px}.homes button{width:100%;font:inherit;font-size:22px;font-weight:700;text-align:left;min-height:56px;padding:8px 14px;background:#fff;color:var(--ink);border:3px solid var(--line);border-radius:14px}.homes button b{color:var(--c);margin-right:8px}.homes button:disabled{opacity:.45;cursor:default}
   #who .hero{margin-bottom:16px} .teacher summary{cursor:pointer;font-weight:700}
-  @media (max-width:600px){#gCards{grid-template-columns:1fr}#gCards .card{min-height:64px} header{gap:8px} header .speak{font-size:16px;padding:8px 10px}}
+  @media (max-width:600px){#gCards{grid-template-columns:1fr}#gCards .card{min-height:64px} header{gap:8px} header .speak{font-size:16px;padding:8px 10px}header{grid-template-columns:1fr}.hl{grid-column:1}.hr{grid-column:1;grid-row:2;justify-content:center;gap:6px}#meBtn{grid-row:3}}
   .inp{font:inherit;font-size:22px;padding:10px 14px;border:3px solid var(--line);border-radius:14px;width:min(340px,90%)}
   .mind{display:grid;grid-template-columns:170px 1fr;gap:8px 14px;align-items:center;background:#fff;border:3px solid var(--line);border-radius:18px;padding:14px 18px;margin:12px 0;font-size:24px;font-weight:700}.mind.miss{border-color:#F2B705}.mind .inp{width:100%}.mind div{grid-column:2}.mind .say{margin:0 8px 6px 0;min-height:44px} @media (max-width:600px){.mind{grid-template-columns:1fr}.mind div{grid-column:1}}
   #want{font:inherit;font-size:28px;font-weight:700;text-align:center;width:min(420px,90%);padding:12px;border:4px solid var(--teal);border-radius:16px}
@@ -112,6 +112,7 @@
   <h1 id="homeBtn" role="button" tabindex="0" title="回到首頁">我的就業密碼 <small style="font-size:16px;font-weight:400;opacity:.85">生涯興趣測驗 易讀版</small></h1></div>
   <button id="meBtn" class="hide"></button>
   <div class="hr">
+  <button id="homeTop" class="speak">🏠 回首頁</button>
   <button id="speakToggle" class="speak" aria-pressed="false">🔊 朗讀：關</button>
   <button id="wipe" class="speak">🗑️ 清除資料</button></div>
 </header>
@@ -121,6 +122,7 @@
   <!-- 每一節開始前：新增或選學生 -->
   <!-- 首頁：三節課的活動都列出來，直接點 -->
   <section id="home" class="hide">
+    <div class="hero" data-pic="首頁"></div>
     <p class="big center">選一個活動</p>
     <div class="homes" id="homeCards"></div>
   </section>
@@ -486,7 +488,7 @@ function showHome(){
     go(STEPS[lesson][i][1][0]);
   });
 }
-$("homeBtn").onclick = showHome;
+$("homeBtn").onclick = $("homeTop").onclick = showHome;
 $("homeBtn").onkeydown = e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); showHome(); } };
 $("stu").onchange = () => { if($("stu").value !== "") enter(all[$("stu").value]); };
 $("add").onclick = () => { $("add").classList.add("hide"); $("addBox").classList.remove("hide"); document.querySelector("#who .hero").classList.add("hide"); };  // 不自動對焦：手機和平板會因此跳不出鍵盤
@@ -806,7 +808,7 @@ function showSheet3(){
   lines = [me.want, ...me.duty].filter(Boolean); speak(SAY.write, ...lines);
 }
 $("pickGo").onclick = () => go("mind");
-resetQuiz(); gate();
+resetQuiz(); showHome();  // 一開始是首頁
 </script>
 </body>
 </html>
