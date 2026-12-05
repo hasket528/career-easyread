@@ -624,7 +624,7 @@ function showEnter(){
   });
 }
 $("enterGo").onclick = () => showResult(keys.join(""));
-let myKeys = [], myTry = 0;
+let myKeys = [], myTry = 0, myMark;
 function showMyCode(){
   myKeys = []; myTry = 0; show("mycode"); speak(SAY.mycode); $("myMsg").textContent = ""; $("myNo").classList.toggle("hide", !!me.code);
   $("myCards").innerHTML = Object.keys(TYPES).map(k => `<button class="card" data-k="${k}">${pic("t"+k,k)}<span style="color:${TYPES[k].color}">${k}　${TYPES[k].name}</span><span class="badge hide"></span></button>`).join("");
@@ -636,9 +636,11 @@ function showMyCode(){
     });
     $("myGo").disabled = myKeys.length < 2;
   };
+  myMark = mark;
   $("myCards").querySelectorAll(".card").forEach(b => b.onclick = () => {
     const k = b.dataset.k;
-    if(myKeys.includes(k)) myKeys = myKeys.filter(x => x !== k); else if(myKeys.length < 2) myKeys.push(k);
+    // 已經點了兩個再點新的：重新開始，不用先取消
+    if(myKeys.includes(k)) myKeys = myKeys.filter(x => x !== k); else myKeys = myKeys.length < 2 ? [...myKeys, k] : [k];
     mark();
   });
   mark();
@@ -650,7 +652,7 @@ $("myGo").onclick = () => {
   if([...c].sort().join("") === [...me.code].sort().join("")){
     $("myMsg").textContent = "😀 答對了！"; $("myGo").disabled = true; speak(SAY.ok); return setTimeout(afterCode, 1200);
   }
-  myTry++; speak(SAY.no);
+  myTry++; speak(SAY.no); myKeys = []; myMark();  // 點錯：自動清掉，直接點新的
   $("myMsg").textContent = myTry < 2 ? "🤔 再想一想。" : `🤔 你的密碼是 ${me.code}，點這兩個，再按下一步。`;
   if(myTry >= 2) $("myCards").querySelectorAll(".card").forEach(x => x.classList.toggle("hint", me.code.includes(x.dataset.k)));
 };
